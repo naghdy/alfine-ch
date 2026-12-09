@@ -97,6 +97,7 @@ export function layout(ctx, { body, bodyClass = '', indexable = true }) {
     ${seo}
     <meta name="theme-color" content="${site.themeColor}">
     <meta name="color-scheme" content="light">
+    ${page === 'home' ? '<link rel="preload" href="/assets/images/engraving/plate.jpg" as="image" fetchpriority="high">' : ''}
     <link rel="preload" href="/assets/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/jost-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="${assets.css}">
@@ -108,13 +109,11 @@ export function layout(ctx, { body, bodyClass = '', indexable = true }) {
     <script src="${assets.js}" defer></script>
   </head>
   <body class="${bodyClass}">
-    <div class="backdrop" aria-hidden="true"></div>
     ${header(ctx)}
     <main id="main" tabindex="-1">
 ${body}
     </main>
     ${footer(ctx)}
-    <p class="hud" aria-hidden="true" data-hud><span class="hud__label">${esc(t.ui.hudLabel)}</span> <span data-hud-dir>206° SSW</span> <span class="hud__sep"></span> <span data-hud-time>05:18</span></p>
   </body>
 </html>
 `;

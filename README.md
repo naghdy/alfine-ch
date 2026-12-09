@@ -7,7 +7,7 @@ A fully static, bilingual (English and German) single page with no runtime depen
 - English: `/`  German: `/de/`
 - Everything is on that one page. The Impressum and Privacy policy sit at the foot as expandable sections, reachable directly at `/#impressum` and `/#privacy` (`/de/#impressum`, `/de/#privacy`).
 
-Behind the page, a canvas draws the real view south from Zug's lakefront: the Zugerberg, the Rigi, the Bernese Alps and Pilatus across the lake. As you scroll, the day passes from dawn to night, the sun sets beside Pilatus, a steamer crosses the lake and the water mirrors it all. See [docs/DESIGN.md](docs/DESIGN.md).
+The page is an engraving of the real view south from Zug's lakefront: the Zugerberg, the Rigi, the Bernese Alps and Pilatus across the lake. As you scroll, a roller prints the engraving over its ridgelines, the panorama turns from the Zugerberg to Pilatus, and the skyline signs itself across the contact band. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Run it locally
 
@@ -26,7 +26,6 @@ npm run check        # checks internal links and #anchors in _site/
 npm run validate     # optional: HTML validation (downloads html-validate via npx)
 ```
 
-To test the contact form locally, copy `.env.example` to `.env` and set `FORMSPREE_FORM_ID`.
 
 ## Editing text
 
@@ -46,18 +45,21 @@ Text in `[SQUARE BRACKETS]` is a placeholder. Every build lists the placeholders
 src/
   content/      copy (en.mjs, de.mjs) and shared settings (site.mjs)
   templates/    page markup as small JavaScript template functions
-  styles/       CSS: tokens (design variables), base, layout, components, sections
-  scripts/      browser JS: the scene (scene.js), header and menu, reveals,
-                contour drawing and legal sections (details.js), contact form
+  styles/       CSS: tokens (design variables), base, engraved (the page)
+  scripts/      browser JS: header and menu, reveals, contour drawing and
+                legal sections (details.js), scroll choreography (engrave.js)
   data/         skyline.json: the view south, generated from terrain data
   svg/          wordmark, mark, contour map (generated)
-  assets/       self-hosted fonts (OFL), icons, images (copied as-is)
+  assets/       self-hosted fonts (OFL), icons, images incl. the engraved
+                plates in images/engraving/ (copied as-is)
   static/       files for the site root: CNAME, .nojekyll, favicon.ico
 tools/
   build.mjs           static build (Node built-ins only)
   serve.mjs           local preview server
   check-links.mjs     internal link checker
   render-images.mjs   regenerates PNG icons and the OG image (needs puppeteer)
+  engrave-reference.mjs  writes the real-terrain line drawings used as
+                      references when generating the engraved plates
   terrain/            Python scripts that build the skyline and contours
                       from open elevation data (see tools/terrain/README.md)
 docs/
@@ -71,6 +73,8 @@ docs/
 `.github/workflows/deploy.yml` runs on every push to `main`: it builds the site, checks links and publishes `_site/` to GitHub Pages. Pull requests are built and checked but not deployed. The one-time setup (Pages source, custom domain, HTTPS, DNS and email) is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Contact form (Formspree)
+
+> The engraved redesign shows only the email address; the form is not on the page. The setup below still applies if it comes back.
 
 GitHub Pages has no server, so the form posts to [Formspree](https://formspree.io), which forwards each message by email. The form validates in the browser, has a honeypot field (`_gotcha`) and shows clear success and error states. The email address is shown on the page as a normal `mailto:` link (lightly obfuscated with HTML entities), so visitors can always write directly.
 

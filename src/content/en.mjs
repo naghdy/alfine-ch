@@ -34,16 +34,11 @@ export default {
     rights: 'All rights reserved.',
     backToTop: 'Back to top',
     legalOpen: 'Read',
-    // Shown beside the scene: the compass bearing of the view and its hour.
-    hudLabel: 'Looking',
   },
 
   nav: [
     { id: 'about', label: 'About' },
-    { id: 'what-we-do', label: 'What we do' },
-    { id: 'principles', label: 'Principles' },
-    { id: 'trust', label: 'Trust' },
-    { id: 'location', label: 'Location' },
+    { id: 'view', label: 'The view' },
   ],
 
   meta: {
@@ -64,102 +59,25 @@ export default {
     'A private, family-owned holding company in Zug, Switzerland, focused on property development and long-term investments.',
 
   hero: {
-    eyebrow: 'Zug, Switzerland',
     heading: 'Building and holding value, patiently.',
-    lead:
-      'Alfine is a private, family-owned holding company in Zug. We develop property and make long-term investments, guided by a horizon measured in decades rather than quarters.',
-    primaryCta: 'Get in touch',
-    secondaryCta: 'Our approach',
+    lead: 'A private, family-owned holding company in Zug.',
+    cta: 'Get in touch',
   },
 
   about: {
-    eyebrow: 'Who we are',
     heading: 'A private company with a long view',
-    paragraphs: [
-      'Alfine is a family-owned holding company based in Zug. We invest our own capital, which allows us to act with patience and to judge every decision on its long-term merit.',
-      'We are independent. We answer to no outside shareholders and follow no fixed timetable, so we can take the time to understand an opportunity properly and stay with it for as long as it makes sense.',
-      'We prefer to work quietly. Our relationships are built on trust and continuity, and we value them as highly as any asset.',
-    ],
-    pillars: [
-      { title: 'Family-owned', text: 'Private capital, held for the long term.' },
-      { title: 'Independent', text: 'Free to decide on our own timetable.' },
-      { title: 'Rooted in Zug', text: 'A Swiss home and a steady outlook.' },
+    lead: 'We invest our own capital, which allows us to act with patience and to judge every decision on its long-term merit.',
+    focus: [
+      { title: 'Property development', text: 'Quality, thoughtful design and lasting value.' },
+      { title: 'Investments', text: 'Patient, disciplined, capital first.' },
     ],
   },
 
-  work: {
-    eyebrow: 'What we do',
-    heading: 'Two areas of focus',
-    intro:
-      'Our activity rests on two complementary pillars. We approach both with the same care and the same long horizon.',
-    cards: [
-      {
-        title: 'Property Development',
-        text:
-          'We acquire, develop and renew property with an emphasis on quality, thoughtful design and lasting value. Each project is considered on its own terms, from first assessment through to completion, and carried out with trusted partners.',
-      },
-      {
-        title: 'Investments',
-        text:
-          'We make long-term private investments across a diversified range of assets. Our approach is disciplined and patient: we favour quality, resilience and sound fundamentals over short-term movements, and we protect capital first.',
-      },
-    ],
-    note: 'We do not publish details of our holdings. If you would like to discuss an opportunity, please get in touch.',
-    noteCta: 'Contact us',
-  },
-
-  principles: {
-    eyebrow: 'Our principles',
-    heading: 'What guides us',
-    intro: 'A few simple convictions shape how we work.',
-    mapCaption: 'The Zugerberg above Zug. Contour lines every 40 metres.',
-    items: [
-      { title: 'Long-term thinking', text: 'We measure success in decades and decide accordingly.' },
-      { title: 'Discretion', text: 'We keep our affairs, and those of our partners, private.' },
-      { title: 'Integrity and transparency', text: 'We say what we mean and keep our word.' },
-      { title: 'Prudent risk', text: 'We protect capital first and avoid what we do not understand.' },
-      { title: 'Local roots, global outlook', text: 'We are anchored in Zug and open to the world.' },
-      { title: 'Partnership', text: 'We build lasting relationships on fairness and mutual respect.' },
-    ],
-  },
-
-  trust: {
-    eyebrow: 'Trust and security',
-    heading: 'How we operate',
-    intro:
-      'Trust is earned over time. We aim to earn it through the way we conduct our business, every day.',
-    items: [
-      {
-        title: 'Confidentiality',
-        text: 'Information shared with us is handled with care and used only for the purpose for which it was provided.',
-      },
-      {
-        title: 'Careful governance',
-        text: 'Important decisions are taken deliberately and with appropriate checks, never in haste.',
-      },
-      {
-        title: 'Swiss legal framework',
-        text: 'As a Swiss company based in Zug, we operate under Swiss law and its long tradition of legal certainty.',
-      },
-      {
-        title: 'Data protection',
-        text: 'We collect as little personal data as possible. This website uses no cookies, no analytics and no third-party trackers.',
-      },
-    ],
-  },
-
-  location: {
-    eyebrow: 'Location',
+  view: {
     heading: 'Rooted in Zug',
-    paragraphs: [
-      'Zug lies between lake and mountains at the heart of Switzerland. It combines a stable, well-run environment with a long tradition of private enterprise and international openness.',
-      'It is a natural home for a company that values continuity, prudence and a clear view of the horizon.',
-    ],
-    facts: [
-      { label: 'Canton', value: 'Zug' },
-      { label: 'Country', value: 'Switzerland' },
-    ],
-    // Names written onto the landscape as you scroll through this section.
+    text: 'Between lake and mountains, at the heart of Switzerland.',
+    // The compass readout while the panorama turns from the Zugerberg to Pilatus.
+    bearingLabel: 'Looking',
     labelsIntro: 'In the view south across the lake:',
     labels: {
       zugerberg: 'Zugerberg',
@@ -171,38 +89,9 @@ export default {
   },
 
   contact: {
-    eyebrow: 'Contact',
     heading: 'Get in touch',
-    intro:
-      'We welcome thoughtful enquiries. If you would like to discuss an opportunity or learn more about us, please write to us. We reply personally and treat every message in confidence.',
-    emailLabel: 'Email',
-    locationLabel: 'Location',
+    intro: 'We welcome thoughtful enquiries and reply personally, in confidence.',
     locationValue: 'Zug, Switzerland',
-    postalLabel: 'Postal address',
-    postalLines: ['[LEGAL ENTITY NAME]', '[STREET ADDRESS]', '[POSTCODE] Zug', 'Switzerland'],
-    form: {
-      heading: 'Send us a message',
-      name: 'Name',
-      email: 'Email',
-      subject: 'Subject',
-      optional: 'optional',
-      message: 'Message',
-      honeypot: 'Leave this field empty',
-      submit: 'Send message',
-      sending: 'Sending…',
-      emailSubject: 'New enquiry via alfine.ch',
-      privacyNote: 'We use the details you provide only to respond to your enquiry. See our',
-      privacyLinkText: 'privacy policy',
-      errors: {
-        name: 'Please enter your name.',
-        email: 'Please enter a valid email address.',
-        message: 'Please enter a message.',
-        summary: 'Please check the highlighted fields.',
-      },
-      successTitle: 'Thank you.',
-      successText: 'Your message has been sent. We will reply as soon as we can.',
-      errorText: 'Sorry, your message could not be sent. Please try again, or email us directly at',
-    },
   },
 
   notFound: {
@@ -247,7 +136,7 @@ export default {
     },
     privacy: {
       heading: 'Privacy policy',
-      subheading: 'Last updated: November 2026',
+      subheading: 'Last updated: December 2026',
       sections: [
         {
           heading: 'Overview',
@@ -273,10 +162,10 @@ export default {
           ],
         },
         {
-          heading: 'Contact form and email',
+          heading: 'Email',
           body: [
-            'If you contact us through the form or by email, we process the details you provide, such as your name, email address and message, solely to handle your enquiry.',
-            'Messages sent through the form are transmitted by Formspree, a service of Formspree, Inc., USA, which forwards them to us by email and processes the data on our behalf. Our email is hosted by [EMAIL PROVIDER NAME, COUNTRY].',
+            'If you contact us by email, we process the details you provide, such as your name, email address and message, solely to handle your enquiry.',
+            'Our email is hosted by [EMAIL PROVIDER NAME, COUNTRY].',
             'Please do not include sensitive personal information in your message.',
           ],
         },

@@ -36,6 +36,29 @@ export function ridgeEdgePath({ from = 183, to = 231, points = 320 } = {}) {
   return `${d}L1000 64L0 64Z`;
 }
 
+/**
+ * The view as an engraving: for each distance band (far to near) a closed
+ * shape down to the horizon and its ridgeline, plus the named summits, in a
+ * W x H box looking from azimuth az0 to az1 with the horizon at hy.
+ * Drawn far to near, each nearer shape covers what it hides.
+ */
+export function engraving({ W, H, hy, az0, az1, ex = 1.6, step = 0.1 }) {
+  const k = W / (az1 - az0);
+  const x = (az) => round((az - az0) * k);
+  const y = (th) => round(Math.min(hy, hy - th * k * ex));
+  const bands = sceneData.layers
+    .map((layer, i) => {
+      const pts = [];
+      for (let az = az0; az <= az1 + 1e-9; az += step) pts.push(`${x(az)} ${y(theta(layer, az))}`);
+      return { i, ridge: `M${pts.join('L')}`, shape: `M0 ${hy}L${pts.join('L')}L${W} ${hy}Z` };
+    })
+    .reverse();
+  const marks = Object.fromEntries(
+    Object.entries(sceneData.marks).map(([key, [az, th]]) => [key, { x: x(az), y: y(th), az }]),
+  );
+  return { W, H, hy, bands, marks };
+}
+
 /** Layer paths for a still drawing, from azimuth c0 - span to c0 + span. */
 function layerPaths({ W, hy, k, ex, c0, span, fills, step }) {
   const x = (az) => round(W / 2 + (az - c0) * k);

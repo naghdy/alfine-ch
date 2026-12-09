@@ -128,14 +128,10 @@ export function footer(ctx) {
   const { t, site } = ctx;
   const links = t.nav.map((n) => `<li><a href="${anchor(ctx, n.id)}">${esc(n.label)}</a></li>`).join('');
   const home = ctx.page === 'home';
-  return `<footer class="act act--window finale" id="footer" data-hours="21 23" data-ink="light">
+  return `<footer class="finale" id="footer">
   <div class="finale__inner">
-    <div class="finale__brand" data-reveal>
-      <p class="finale__word" aria-hidden="true">${svg.wordmark}</p>
-      <p class="finale__descriptor">${esc(t.ui.descriptor)}</p>
-      <p class="finale__email">${emailLink(site.email)}</p>
-    </div>
     <div class="finale__row">
+      <p class="finale__descriptor">${esc(t.ui.descriptor)}</p>
       <nav class="finale__nav" aria-label="${esc(t.ui.footerNavLabel)}">
         <ul>${links}<li><a href="${anchor(ctx, 'contact')}">${esc(t.ui.contactButton)}</a></li></ul>
       </nav>
