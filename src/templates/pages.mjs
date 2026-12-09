@@ -1,261 +1,155 @@
 /**
  * Page bodies: the single page (one per language) and the 404 page.
  *
- * The page alternates two kinds of "act":
- *  - windows (act--window): transparent, so the view south from Zug behind the
- *    page shows through, with one short line of text;
- *  - sheets (act--sheet): paper panels with the detailed copy, whose top edge
- *    is the outline of the range (Rigi, the Alps, Pilatus).
- * Every act carries data-hours: the hours of the day the scene moves through
- * while that act is in view.
+ * The page is four scenes of one engraving of the view south from Zug:
+ *  - the plate (hero): the real ridgelines ink themselves, the engraving is
+ *    printed under a moving roller as you scroll, then the view draws you in;
+ *  - about: plain paper, the Zugerberg's contour lines drawing behind it;
+ *  - the view: a pinned panorama that turns from the Zugerberg to Pilatus as
+ *    you scroll, naming each summit as it passes the middle;
+ *  - contact: a night band whose brass skyline signs itself across the page.
+ * Every effect is decoration on top of content that reads without it.
  */
-import { anchor, emailLink, esc, rich, ridgeEdge, svg } from './partials.mjs';
+import { anchor, emailLink, esc, svg } from './partials.mjs';
 import { layout } from './layout.mjs';
+import { engraving } from './terrain.mjs';
+import { views } from './views.mjs';
 
-// Line drawings for the two areas of focus (decorative, drawn in on scroll).
-const workIcons = [
-  // Property: a roofline resting on a ridge.
-  `<svg class="focus__icon" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path pathLength="1" d="M2 44h60"/><path pathLength="1" d="M14 44V22L30 10l16 12v22"/><path pathLength="1" d="M24 44V31h12v13"/><path pathLength="1" d="M46 20l5-5 11 11"/></g></svg>`,
-  // Investments: growth rings, an image of patience.
-  `<svg class="focus__icon" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.2"><path pathLength="1" d="M5 24a27 20 0 1 0 54 0a27 20 0 1 0 -54 0"/><path pathLength="1" d="M14 24.5a19 14 0 1 0 38 0a19 14 0 1 0 -38 0"/><path pathLength="1" d="M23 25a11 8 0 1 0 22 0a11 8 0 1 0 -22 0"/><path pathLength="1" d="M30.5 25.5a4 3 0 1 0 8 0a4 3 0 1 0 -8 0"/></g></svg>`,
-];
+const plateArt = engraving(views.hero);
+const panoArt = engraving(views.panorama);
 
-const num = (i) => String(i).padStart(2, '0');
+// Far to near: which bands share a depth group in the plate.
+const depthOf = (i) => (i >= 4 ? 'far' : i >= 2 ? 'mid' : 'near');
 
-function paragraphs(list, ctx, cls = '') {
-  return list.map((p) => `<p${cls ? ` class="${cls}"` : ''}>${rich(p, ctx)}</p>`).join('\n');
+/** The vector drawing of the plate: paper shapes, hatching and the ridgelines that ink in. */
+function plateSvg() {
+  const { W, H, hy, bands } = plateArt;
+  const groups = { far: [], mid: [], near: [] };
+  for (const b of bands) {
+    groups[depthOf(b.i)].push(
+      `<path class="band__shape" d="${b.shape}"/><path class="band__hatch band__hatch--${depthOf(b.i)}" d="${b.shape}"/><path class="band__ridge" pathLength="1" d="${b.ridge}"/>`,
+    );
+  }
+  return `<svg class="plate__lines" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="hatch-far" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 4.5H9" stroke="#a8844f" stroke-opacity=".32" stroke-width=".8"/></pattern>
+              <pattern id="hatch-mid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 3H6" stroke="#59606c" stroke-opacity=".32" stroke-width=".8"/></pattern>
+              <pattern id="hatch-near" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><path d="M0 2.25H4.5" stroke="#1b2230" stroke-opacity=".34" stroke-width=".8"/></pattern>
+            </defs>
+            <g class="band band--far" data-depth="far">${groups.far.join('')}</g>
+            <g class="band band--mid" data-depth="mid">${groups.mid.join('')}</g>
+            <g class="band band--near" data-depth="near">${groups.near.join('')}</g>
+            <path class="plate__horizon" pathLength="1" d="M0 ${hy}H${W}"/>
+          </svg>`;
 }
 
-function head({ eyebrow, heading, intro }, id, n) {
-  return `<p class="eyebrow"><span class="eyebrow__num">${num(n)}</span>${esc(eyebrow)}</p>
-          <h2 class="title" id="${id}-title" data-split>${esc(heading)}</h2>
-          ${intro ? `<p class="intro">${esc(intro)}</p>` : ''}`;
-}
-
-function sheet(id, hours, inner, { tone = 'paper', flip = false } = {}) {
-  return `<section class="act act--sheet sheet--${tone}" id="${id}" aria-labelledby="${id}-title" data-hours="${hours}">
-        ${ridgeEdge(flip)}
-        <div class="sheet__inner">
-          ${inner}
-        </div>
-      </section>`;
-}
-
-function hero(ctx) {
+function plate(ctx) {
   const h = ctx.t.hero;
-  return `<section class="act act--window hero" id="top" aria-labelledby="hero-title" data-hours="5.3 7.2" data-ink="light">
-        <div class="hero__inner">
-          <p class="hero__word" aria-hidden="true">${svg.wordmark}</p>
-          <p class="eyebrow eyebrow--plain">${esc(h.eyebrow)}</p>
-          <h1 class="hero__title" id="hero-title" data-split>${esc(h.heading)}</h1>
-          <p class="hero__lead">${esc(h.lead)}</p>
-          <div class="hero__actions">
-            <a class="button button--brass" href="#contact">${esc(h.primaryCta)}</a>
-            <a class="button button--line" href="#about">${esc(h.secondaryCta)}</a>
+  const { W, H } = plateArt;
+  return `<section class="plate" id="top" aria-labelledby="hero-title" data-plate>
+        <div class="plate__pin">
+          <div class="plate__text">
+            <h1 class="plate__title" id="hero-title" data-split>${esc(h.heading)}</h1>
+            <p class="plate__lead" data-reveal>${esc(h.lead)}</p>
+            <p class="plate__actions" data-reveal><a class="button" href="#contact">${esc(h.cta)}</a></p>
+          </div>
+          <div class="plate__art" data-plate-art>
+            ${plateSvg()}
+            <img class="plate__ink" src="/assets/images/engraving/plate.jpg" width="${W}" height="${H}" alt="" decoding="async" fetchpriority="high">
+            <span class="plate__roller" aria-hidden="true"></span>
           </div>
         </div>
-        <p class="hero__coords" aria-hidden="true">47° 10′ N · 8° 31′ E</p>
-        <span class="hero__cue" aria-hidden="true"></span>
       </section>`;
-}
-
-function interlude(text, hours, ink) {
-  return `<div class="act act--window interlude" data-hours="${hours}" data-ink="${ink}">
-        <p class="interlude__text" data-split>${esc(text)}</p>
-      </div>`;
 }
 
 function about(ctx) {
   const a = ctx.t.about;
-  const pillars = a.pillars
+  const focus = a.focus
     .map(
-      (p) => `<li class="pillar" data-reveal>
-              <h3 class="pillar__title">${esc(p.title)}</h3>
-              <p>${esc(p.text)}</p>
-            </li>`,
+      (f) => `<div class="focus" data-reveal>
+              <h3 class="focus__title">${esc(f.title)}</h3>
+              <p>${esc(f.text)}</p>
+            </div>`,
     )
     .join('');
-  return sheet(
-    'about',
-    '7.2 8.2',
-    `<div class="grid">
-            <div class="grid__head">${head(a, 'about', 1)}</div>
-            <div class="grid__body prose" data-reveal>${paragraphs(a.paragraphs, ctx)}</div>
-          </div>
-          <ul class="pillars">${pillars}</ul>`,
-  );
-}
-
-function work(ctx) {
-  const w = ctx.t.work;
-  const items = w.cards
-    .map(
-      (c, i) => `<article class="focus" data-reveal>
-              <span class="focus__num" aria-hidden="true">${i === 0 ? 'I' : 'II'}</span>
-              ${workIcons[i]}
-              <h3 class="focus__title">${esc(c.title)}</h3>
-              <p>${esc(c.text)}</p>
-            </article>`,
-    )
-    .join('');
-  return sheet(
-    'what-we-do',
-    '9.8 11.6',
-    `<div class="grid">
-            <div class="grid__head">${head(w, 'what-we-do', 2)}</div>
-          </div>
-          <div class="focus-pair">${items}</div>
-          <p class="aside" data-reveal>${esc(w.note)} <a class="text-link" href="#contact">${esc(w.noteCta)}</a></p>`,
-    { flip: true },
-  );
-}
-
-function principles(ctx) {
-  const p = ctx.t.principles;
-  const items = p.items
-    .map(
-      (item, i) => `<li class="principle" data-reveal>
-              <span class="principle__num" aria-hidden="true">${num(i + 1)}</span>
-              <h3 class="principle__title">${esc(item.title)}</h3>
-              <p>${esc(item.text)}</p>
-            </li>`,
-    )
-    .join('');
-  return sheet(
-    'principles',
-    '13.4 15.4',
-    `<figure class="topo" data-topo>
-            ${svg.contours}
-            <figcaption class="topo__caption">${esc(p.mapCaption)}</figcaption>
-          </figure>
-          <div class="grid">
-            <div class="grid__head">${head(p, 'principles', 3)}</div>
-          </div>
-          <ol class="principles">${items}</ol>`,
-    { tone: 'night' },
-  );
-}
-
-function trust(ctx) {
-  const tr = ctx.t.trust;
-  const items = tr.items
-    .map(
-      (item) => `<li class="trust__item" data-reveal>
-              <h3 class="trust__title">${esc(item.title)}</h3>
-              <p>${esc(item.text)}</p>
-            </li>`,
-    )
-    .join('');
-  return sheet(
-    'trust',
-    '15.4 18.9',
-    `<div class="grid">
-            <div class="grid__head">${head(tr, 'trust', 4)}</div>
-            <ul class="grid__body trust">${items}</ul>
-          </div>`,
-    { flip: true },
-  );
-}
-
-function location(ctx) {
-  const l = ctx.t.location;
-  const facts = l.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('');
-  const labels = Object.entries(l.labels)
-    .map(([key, value]) => `<li data-scene-label="${key}">${esc(value)}</li>`)
-    .join('');
-  return `<section class="act act--window place" id="location" aria-labelledby="location-title" data-hours="18.9 20.5" data-ink="light">
-        <div class="place__intro">
-          <div class="place__text">
-            ${head(l, 'location', 5)}
-            <div class="prose" data-reveal>${paragraphs(l.paragraphs, ctx)}</div>
-            <dl class="facts" data-reveal>${facts}</dl>
-            <p class="visually-hidden">${esc(l.labelsIntro)}</p>
-            <ul class="visually-hidden">${labels}</ul>
-          </div>
+  return `<section class="about" id="about" aria-labelledby="about-title">
+        <figure class="topo" data-topo aria-hidden="true">${svg.contours}</figure>
+        <div class="about__inner">
+          <h2 class="title" id="about-title" data-split>${esc(a.heading)}</h2>
+          <span class="rule" data-reveal aria-hidden="true"></span>
+          <p class="about__lead" data-reveal>${esc(a.lead)}</p>
+          <div class="focus-pair">${focus}</div>
         </div>
-        <div class="place__stage" data-scene-stage aria-hidden="true"></div>
       </section>`;
 }
 
-function contactForm(ctx) {
-  const { t, form } = ctx;
-  const f = t.contact.form;
-  const field = (id, label, control, { optional = false } = {}) => `<div class="field">
-                <label class="field__label" for="cf-${id}">${esc(label)}${
-                  optional ? ` <span class="field__optional">(${esc(f.optional)})</span>` : ''
-                }</label>
-                ${control}
-                ${
-                  optional
-                    ? ''
-                    : `<p class="field__error" id="cf-${id}-error" data-error-for="${id}" hidden>${esc(f.errors[id])}</p>`
-                }
-              </div>`;
-  return `<div class="form-card" data-reveal>
-            <h3 class="form-card__title" id="form-title">${esc(f.heading)}</h3>
-            <form class="contact-form" action="${esc(form.action)}" method="POST" accept-charset="UTF-8" aria-labelledby="form-title" data-contact-form data-configured="${form.configured}" data-default-subject="${esc(
-              f.emailSubject,
-            )}" data-sending-label="${esc(f.sending)}">
-              <p class="form-alert" data-form-alert hidden role="alert">${esc(f.errors.summary)}</p>
-              ${field('name', f.name, '<input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120">')}
-              ${field('email', f.email, '<input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">')}
-              ${field('subject', f.subject, '<input id="cf-subject" name="subject" type="text" maxlength="160">', { optional: true })}
-              ${field('message', f.message, '<textarea id="cf-message" name="message" rows="5" required maxlength="5000"></textarea>')}
-              <div class="hp" aria-hidden="true">
-                <label for="cf-website">${esc(f.honeypot)}</label>
-                <input id="cf-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
-              </div>
-              <input type="hidden" name="language" value="${t.lang}">
-              <p class="form-note">${esc(f.privacyNote)} <a class="text-link" href="#privacy" data-legal-link>${esc(
-                f.privacyLinkText,
-              )}</a>.</p>
-              <button class="button button--ink button--block" type="submit" data-submit>${esc(f.submit)}</button>
-              <p class="form-alert form-alert--error" data-form-error hidden role="alert">${esc(f.errorText)} ${emailLink(
-                ctx.site.email,
-              )}.</p>
-            </form>
-            <div class="form-success" data-form-success hidden tabindex="-1" role="status">
-              <p class="form-success__title">${esc(f.successTitle)}</p>
-              <p>${esc(f.successText)}</p>
+function view(ctx) {
+  const v = ctx.t.view;
+  const { W, H, hy, marks } = panoArt;
+  const pct = (n, d) => `${((n / d) * 100).toFixed(2)}%`;
+  // Where each name sits on the panorama, as fractions of its width and height.
+  const spots = {
+    ...Object.fromEntries(Object.entries(marks).map(([k, m]) => [k, { x: m.x, y: m.y, az: m.az, up: true }])),
+    lake: { x: W * 0.44, y: hy + (H - hy) * 0.2, az: views.panorama.az0 + 0.44 * (views.panorama.az1 - views.panorama.az0), up: false },
+  };
+  const labels = Object.entries(v.labels)
+    .map(([key, name]) => {
+      const s = spots[key];
+      return `<li class="pano__label${s.up ? '' : ' pano__label--below'}" data-pano-label data-x="${(s.x / W).toFixed(4)}" data-x-pct="${pct(s.x, W)}" data-y-pct="${pct(s.y, H)}"><span class="pano__name">${esc(name)}</span></li>`;
+    })
+    .join('');
+  const az0 = views.panorama.az0;
+  const az1 = views.panorama.az1;
+  return `<section class="pano" id="view" aria-labelledby="view-title" data-pano data-az0="${az0}" data-az1="${az1}">
+        <div class="pano__pin">
+          <div class="pano__head">
+            <h2 class="title title--small" id="view-title" data-split>${esc(v.heading)}</h2>
+            <p class="pano__text" data-reveal>${esc(v.text)}</p>
+          </div>
+          <div class="pano__stage">
+            <div class="pano__track" data-pano-track>
+              <img class="pano__ink" src="/assets/images/engraving/panorama.jpg" width="${W}" height="${H}" alt="" loading="lazy" decoding="async">
+              <p class="visually-hidden">${esc(v.labelsIntro)}</p>
+              <ul class="pano__labels">${labels}</ul>
             </div>
-          </div>`;
+          </div>
+          <p class="pano__bearing" aria-hidden="true"><span class="pano__bearing-label">${esc(v.bearingLabel)}</span> <span data-pano-bearing>${Math.round((az0 + az1) / 2)}° S</span></p>
+        </div>
+      </section>`;
+}
+
+/** One brass line along the whole skyline, for the contact band. */
+function signaturePath() {
+  const { W, hy } = plateArt;
+  // The nearest band carries the outline of everything nearer the horizon;
+  // the full skyline is the highest point of any band at each x.
+  const pts = new Map();
+  for (const b of plateArt.bands) {
+    for (const [, x, y] of b.ridge.matchAll(/([\d.]+) ([\d.]+)/g)) {
+      const k = Number(x);
+      pts.set(k, Math.min(pts.get(k) ?? hy, Number(y)));
+    }
+  }
+  const sorted = [...pts.entries()].sort((a, b) => a[0] - b[0]);
+  return { d: `M${sorted.map(([x, y]) => `${x} ${y}`).join('L')}`, W, hy };
 }
 
 function contact(ctx) {
   const c = ctx.t.contact;
-  return sheet(
-    'contact',
-    '20.5 21',
-    `<div class="grid grid--contact">
-            <div class="grid__head">
-              ${head(c, 'contact', 6)}
-              <p class="contact-email">${emailLink(ctx.site.email)}</p>
-              <dl class="contact-details">
-                <div><dt>${esc(c.locationLabel)}</dt><dd>${esc(c.locationValue)}</dd></div>
-                <div><dt>${esc(c.postalLabel)}</dt><dd><address>${c.postalLines.map(esc).join('<br>')}</address></dd></div>
-              </dl>
-            </div>
-            ${contactForm(ctx)}
-          </div>`,
-  );
+  const sig = signaturePath();
+  return `<section class="contact" id="contact" aria-labelledby="contact-title" data-contact>
+        <svg class="contact__line" viewBox="0 ${Math.round(sig.hy * 0.05)} ${sig.W} ${Math.round(sig.hy * 1.02)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><path pathLength="1" d="${sig.d}"/></svg>
+        <div class="contact__inner">
+          <h2 class="title" id="contact-title" data-split>${esc(c.heading)}</h2>
+          <p class="contact__intro" data-reveal>${esc(c.intro)}</p>
+          <p class="contact__email" data-reveal>${emailLink(ctx.site.email)}</p>
+          <p class="contact__place" data-reveal>${esc(c.locationValue)}</p>
+        </div>
+      </section>`;
 }
 
 export function homePage(ctx) {
-  const t = ctx.t;
-  const pillarsLine = t.about.pillars.map((p) => `${p.title}.`).join(' ');
-  const body = [
-    hero(ctx),
-    about(ctx),
-    interlude(pillarsLine, '8.2 9.8', 'light'),
-    work(ctx),
-    interlude(t.principles.items[0].text, '11.6 13.4', 'light'),
-    principles(ctx),
-    trust(ctx),
-    location(ctx),
-    contact(ctx),
-  ]
-    .map((s) => `      ${s}`)
-    .join('\n');
+  const body = [plate(ctx), about(ctx), view(ctx), contact(ctx)].map((s) => `      ${s}`).join('\n');
   return layout(ctx, { body, bodyClass: 'page-home' });
 }
 
@@ -264,9 +158,9 @@ export function notFoundPage(ctx, other) {
   const block = (t, level) => `<div class="lost__block" lang="${t.lang}">
             <h${level} class="lost__title">${esc(t.notFound.heading)}</h${level}>
             <p>${esc(t.notFound.text)}</p>
-            <p><a class="button button--line" href="${t.paths.home}">${esc(t.ui.backToHome)}</a></p>
+            <p><a class="button" href="${t.paths.home}">${esc(t.ui.backToHome)}</a></p>
           </div>`;
-  const body = `      <section class="act act--window lost" data-hours="21.5 22.5" data-ink="light" aria-labelledby="lost-title">
+  const body = `      <section class="lost" aria-labelledby="lost-title">
         <div class="lost__inner">
           ${block(ctx.t, 1).replace('class="lost__title"', 'class="lost__title" id="lost-title"')}
           ${block(other, 2)}

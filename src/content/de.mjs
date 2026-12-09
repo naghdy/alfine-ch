@@ -35,16 +35,11 @@ export default {
     rights: 'Alle Rechte vorbehalten.',
     backToTop: 'Nach oben',
     legalOpen: 'Lesen',
-    // Neben der Szene: Blickrichtung und Tageszeit der Szene.
-    hudLabel: 'Blick',
   },
 
   nav: [
     { id: 'about', label: 'Über uns' },
-    { id: 'what-we-do', label: 'Tätigkeit' },
-    { id: 'principles', label: 'Grundsätze' },
-    { id: 'trust', label: 'Vertrauen' },
-    { id: 'location', label: 'Standort' },
+    { id: 'view', label: 'Der Blick' },
   ],
 
   meta: {
@@ -64,102 +59,25 @@ export default {
     'Eine private Holdinggesellschaft in Familienbesitz mit Sitz in Zug, Schweiz, mit den Schwerpunkten Immobilienentwicklung und langfristige Investitionen.',
 
   hero: {
-    eyebrow: 'Zug, Schweiz',
     heading: 'Werte schaffen und mit Geduld bewahren.',
-    lead:
-      'Alfine ist eine private Holdinggesellschaft in Familienbesitz mit Sitz in Zug. Wir entwickeln Immobilien und tätigen langfristige Investitionen, mit einem Horizont, der in Jahrzehnten statt in Quartalen bemessen wird.',
-    primaryCta: 'Kontakt aufnehmen',
-    secondaryCta: 'Unser Ansatz',
+    lead: 'Eine private Holdinggesellschaft in Familienbesitz in Zug.',
+    cta: 'Kontakt aufnehmen',
   },
 
   about: {
-    eyebrow: 'Über uns',
     heading: 'Ein privates Unternehmen mit langem Atem',
-    paragraphs: [
-      'Alfine ist eine Holdinggesellschaft in Familienbesitz mit Sitz in Zug. Wir investieren eigenes Kapital. Das erlaubt uns, mit Geduld zu handeln und jede Entscheidung nach ihrem langfristigen Wert zu beurteilen.',
-      'Wir sind unabhängig. Wir sind keinen externen Aktionären verpflichtet und folgen keinem starren Zeitplan. So können wir uns die Zeit nehmen, eine Gelegenheit gründlich zu verstehen, und ihr so lange treu bleiben, wie es sinnvoll ist.',
-      'Wir arbeiten mit Zurückhaltung. Unsere Beziehungen beruhen auf Vertrauen und Beständigkeit, und wir schätzen sie ebenso hoch wie jeden Vermögenswert.',
-    ],
-    pillars: [
-      { title: 'In Familienbesitz', text: 'Privates Kapital, langfristig gehalten.' },
-      { title: 'Unabhängig', text: 'Frei, im eigenen Takt zu entscheiden.' },
-      { title: 'In Zug verwurzelt', text: 'Ein Schweizer Zuhause und ein ruhiger Blick nach vorn.' },
+    lead: 'Wir investieren eigenes Kapital. Das erlaubt uns, mit Geduld zu handeln und jede Entscheidung nach ihrem langfristigen Wert zu beurteilen.',
+    focus: [
+      { title: 'Immobilienentwicklung', text: 'Qualität, durchdachte Gestaltung und bleibender Wert.' },
+      { title: 'Investitionen', text: 'Geduldig, diszipliniert, Kapitalerhalt zuerst.' },
     ],
   },
 
-  work: {
-    eyebrow: 'Tätigkeit',
-    heading: 'Zwei Schwerpunkte',
-    intro:
-      'Unsere Tätigkeit ruht auf zwei sich ergänzenden Pfeilern. Beide verfolgen wir mit derselben Sorgfalt und demselben langen Horizont.',
-    cards: [
-      {
-        title: 'Immobilienentwicklung',
-        text:
-          'Wir erwerben, entwickeln und erneuern Immobilien mit Blick auf Qualität, durchdachte Gestaltung und bleibenden Wert. Jedes Projekt betrachten wir für sich, von der ersten Beurteilung bis zur Fertigstellung, und setzen es mit verlässlichen Partnern um.',
-      },
-      {
-        title: 'Investitionen',
-        text:
-          'Wir tätigen langfristige private Investitionen in einem breit diversifizierten Spektrum von Anlagen. Wir gehen diszipliniert und geduldig vor: Qualität, Widerstandsfähigkeit und solide Grundlagen sind uns wichtiger als kurzfristige Schwankungen, und der Schutz des Kapitals hat Vorrang.',
-      },
-    ],
-    note: 'Einzelheiten zu unseren Beteiligungen veröffentlichen wir nicht. Wenn Sie eine Gelegenheit besprechen möchten, nehmen Sie gerne Kontakt mit uns auf.',
-    noteCta: 'Kontakt',
-  },
-
-  principles: {
-    eyebrow: 'Unsere Grundsätze',
-    heading: 'Was uns leitet',
-    intro: 'Einige einfache Überzeugungen prägen unsere Arbeit.',
-    mapCaption: 'Der Zugerberg über Zug. Höhenlinien alle 40 Meter.',
-    items: [
-      { title: 'Langfristiges Denken', text: 'Wir messen Erfolg in Jahrzehnten und entscheiden entsprechend.' },
-      { title: 'Diskretion', text: 'Unsere Angelegenheiten und jene unserer Partner behandeln wir vertraulich.' },
-      { title: 'Integrität und Transparenz', text: 'Wir sagen, was wir meinen, und halten Wort.' },
-      { title: 'Umsicht im Umgang mit Risiken', text: 'Der Erhalt des Kapitals hat Vorrang. Was wir nicht verstehen, meiden wir.' },
-      { title: 'Lokal verwurzelt, global ausgerichtet', text: 'Wir sind in Zug verankert und offen für die Welt.' },
-      { title: 'Partnerschaft', text: 'Wir pflegen dauerhafte Beziehungen, getragen von Fairness und gegenseitigem Respekt.' },
-    ],
-  },
-
-  trust: {
-    eyebrow: 'Vertrauen und Sicherheit',
-    heading: 'Wie wir arbeiten',
-    intro:
-      'Vertrauen entsteht über die Zeit. Wir möchten es durch die Art verdienen, wie wir unsere Geschäfte führen, jeden Tag.',
-    items: [
-      {
-        title: 'Vertraulichkeit',
-        text: 'Informationen, die Sie uns anvertrauen, behandeln wir mit Sorgfalt und verwenden sie nur für den Zweck, für den sie uns übermittelt wurden.',
-      },
-      {
-        title: 'Sorgfältige Führung',
-        text: 'Wichtige Entscheidungen treffen wir überlegt und mit angemessener Prüfung, nie überstürzt.',
-      },
-      {
-        title: 'Schweizer Rechtsrahmen',
-        text: 'Als Schweizer Unternehmen mit Sitz in Zug handeln wir im Rahmen des Schweizer Rechts und seiner langen Tradition der Rechtssicherheit.',
-      },
-      {
-        title: 'Datenschutz',
-        text: 'Wir erheben so wenige Personendaten wie möglich. Diese Website verwendet keine Cookies, keine Analysewerkzeuge und keine Tracker von Drittanbietern.',
-      },
-    ],
-  },
-
-  location: {
-    eyebrow: 'Standort',
+  view: {
     heading: 'Verwurzelt in Zug',
-    paragraphs: [
-      'Zug liegt zwischen See und Bergen im Herzen der Schweiz. Der Ort verbindet ein stabiles, gut geführtes Umfeld mit einer langen Tradition privaten Unternehmertums und internationaler Offenheit.',
-      'Für ein Unternehmen, das Beständigkeit, Umsicht und einen klaren Blick auf den Horizont schätzt, ist Zug ein natürliches Zuhause.',
-    ],
-    facts: [
-      { label: 'Kanton', value: 'Zug' },
-      { label: 'Land', value: 'Schweiz' },
-    ],
-    // Namen, die beim Scrollen durch diesen Abschnitt in die Landschaft geschrieben werden.
+    text: 'Zwischen See und Bergen, im Herzen der Schweiz.',
+    // Die Kompassanzeige, während das Panorama vom Zugerberg zum Pilatus schwenkt.
+    bearingLabel: 'Blick',
     labelsIntro: 'Im Blick über den See nach Süden:',
     labels: {
       zugerberg: 'Zugerberg',
@@ -171,38 +89,9 @@ export default {
   },
 
   contact: {
-    eyebrow: 'Kontakt',
     heading: 'Nehmen Sie Kontakt auf',
-    intro:
-      'Wir freuen uns über durchdachte Anfragen. Wenn Sie eine Gelegenheit besprechen oder mehr über uns erfahren möchten, schreiben Sie uns. Wir antworten persönlich und behandeln jede Nachricht vertraulich.',
-    emailLabel: 'E-Mail',
-    locationLabel: 'Standort',
+    intro: 'Wir freuen uns über durchdachte Anfragen und antworten persönlich und vertraulich.',
     locationValue: 'Zug, Schweiz',
-    postalLabel: 'Postadresse',
-    postalLines: ['[LEGAL ENTITY NAME]', '[STREET ADDRESS]', '[POSTCODE] Zug', 'Schweiz'],
-    form: {
-      heading: 'Schreiben Sie uns',
-      name: 'Name',
-      email: 'E-Mail',
-      subject: 'Betreff',
-      optional: 'optional',
-      message: 'Nachricht',
-      honeypot: 'Dieses Feld bitte leer lassen',
-      submit: 'Nachricht senden',
-      sending: 'Wird gesendet…',
-      emailSubject: 'Neue Anfrage über alfine.ch',
-      privacyNote: 'Wir verwenden Ihre Angaben ausschliesslich zur Beantwortung Ihrer Anfrage. Weitere Informationen finden Sie in unserer',
-      privacyLinkText: 'Datenschutzerklärung',
-      errors: {
-        name: 'Bitte geben Sie Ihren Namen ein.',
-        email: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
-        message: 'Bitte geben Sie eine Nachricht ein.',
-        summary: 'Bitte prüfen Sie die markierten Felder.',
-      },
-      successTitle: 'Vielen Dank.',
-      successText: 'Ihre Nachricht wurde übermittelt. Wir melden uns so bald wie möglich bei Ihnen.',
-      errorText: 'Ihre Nachricht konnte leider nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt an',
-    },
   },
 
   notFound: {

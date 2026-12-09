@@ -1,0 +1,982 @@
+/* ==========================================================================
+   The engraved page: one engraving of the view south from Zug, in four scenes.
+   Scroll-driven values arrive as custom properties set by engrave.js:
+     .plate  --print (0-1, the roller), --push (0-1, the view draws you in)
+     .pano   per label --on (0-1)
+     .contact --sign (0-1, the brass skyline)
+   Without JavaScript, or with reduced motion, every scene shows its end state.
+   ========================================================================== */
+
+:root {
+  --ink-navy: #1b2230;
+  --brass: #a8844f;
+  --brass-text: var(--brass-700);
+  --hairline: rgb(27 34 48 / 0.16);
+  --text-title: clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem);
+  --text-display: clamp(2.5rem, 1.2rem + 4.4vw, 5.4rem);
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  color: var(--ink-navy);
+}
+
+/* ---------------------------------------------------------------- masthead */
+
+.masthead {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  transition: background-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.masthead.is-scrolled,
+.masthead.is-menu-open {
+  background: rgb(244 240 232 / 0.94);
+  box-shadow: 0 1px 0 var(--hairline);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .masthead.is-scrolled {
+    background: rgb(244 240 232 / 0.8);
+    backdrop-filter: blur(10px) saturate(1.1);
+  }
+}
+
+.masthead__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: var(--container);
+  height: var(--header-height);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-navy);
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.brand .mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--brass);
+}
+
+.brand .wordmark {
+  width: auto;
+  height: 1.3rem;
+}
+
+.masthead__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.masthead__nav ul {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.masthead__nav a {
+  font-size: var(--text-sm);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  padding-block: 0.35rem;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--duration) var(--ease);
+}
+
+.masthead__nav a:hover,
+.masthead__nav a[aria-current] {
+  background-size: 100% 1px;
+}
+
+.masthead__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.lang-switch ul {
+  display: flex;
+  gap: 0.15rem;
+  font-size: var(--text-sm);
+}
+
+.lang-switch li + li::before {
+  content: '|';
+  margin-right: 0.15rem;
+  opacity: 0.4;
+}
+
+.lang-switch a {
+  text-decoration: none;
+  opacity: 0.6;
+}
+
+.lang-switch a[aria-current] {
+  opacity: 1;
+}
+
+.menu-toggle {
+  display: none;
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.menu-toggle__bars,
+.menu-toggle__bars::before {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform var(--duration) var(--ease);
+}
+
+.menu-toggle__bars {
+  top: 1.05rem;
+}
+
+.menu-toggle__bars::before {
+  content: '';
+  left: 0;
+  right: 0;
+  top: 0.55rem;
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle__bars {
+  transform: translateY(0.28rem) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle__bars::before {
+  transform: translateY(-0.55rem) rotate(-90deg);
+}
+
+@media (max-width: 63.99em) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .masthead__nav {
+    position: fixed;
+    inset: var(--header-height) 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--gutter) var(--space-7);
+    background: var(--paper);
+    box-shadow: 0 1px 0 var(--hairline);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease), visibility 0s linear var(--duration);
+  }
+
+  .masthead__nav.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .masthead__nav ul {
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .masthead__nav a {
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+  }
+}
+
+/* ----------------------------------------------------------------- buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.7rem 1.6rem;
+  border: 1px solid var(--ink-navy);
+  color: var(--ink-navy);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  /* Fills from below, like light coming up a slope. */
+  background: linear-gradient(var(--ink-navy), var(--ink-navy)) 0 100% / 100% 0 no-repeat;
+  transition: background-size var(--duration) var(--ease-out), color var(--duration) var(--ease);
+}
+
+.button:hover {
+  background-size: 100% 100%;
+  color: var(--paper);
+}
+
+/* ------------------------------------------------------------- type, reveal */
+
+.title {
+  font-size: var(--text-title);
+  letter-spacing: -0.01em;
+}
+
+.title--small {
+  font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.8rem);
+}
+
+.word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.2em;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.word__in {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending .word__in,
+  .reveal-intro .word__in {
+    transform: translateY(105%);
+  }
+
+  .reveal-in .word__in,
+  .reveal-intro .word__in {
+    animation: word-rise 1.1s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms + var(--intro-delay, 0ms));
+  }
+
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  [data-reveal].reveal-in,
+  [data-reveal].reveal-intro {
+    animation: fade-up 1s var(--ease-out) both;
+    animation-delay: var(--intro-delay, 0ms);
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------- 1. The plate */
+
+.plate {
+  position: relative;
+}
+
+.plate__pin {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+/* The lake runs off into the paper below. */
+.plate__pin::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 18svh;
+  background: linear-gradient(rgb(244 240 232 / 0), var(--paper) 85%);
+  pointer-events: none;
+}
+
+.plate__text {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  max-width: var(--container);
+  width: 100%;
+  margin: 0 auto;
+  padding: calc(var(--header-height) + clamp(2.5rem, 9svh, 6.5rem)) var(--gutter) 0;
+  text-align: center;
+}
+
+.plate__title {
+  max-width: 15ch;
+  margin: 0 auto;
+  font-size: var(--text-display);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+
+.plate__lead {
+  margin-top: var(--space-5);
+  font-size: var(--text-lg);
+  color: var(--ink-soft);
+}
+
+.plate__actions {
+  margin-top: var(--space-6);
+}
+
+/* The plate is exactly 16:9, like the artwork, anchored at the bottom with
+   the lower lake running off the page, so the headline sits in its sky.
+   Very wide screens get it centred with its edges fading into the paper. */
+.plate__art {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 168svh);
+  aspect-ratio: 16 / 9;
+  translate: -50% 16%;
+  transform-origin: 50% 67%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.plate__lines,
+.plate__ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The vector drawing and the plate share one crop: bottom-centred cover. */
+.plate__ink {
+  object-fit: contain;
+}
+
+.band__shape {
+  fill: var(--paper);
+}
+
+.band__hatch {
+  stroke: none;
+  opacity: 0;
+}
+
+.band__hatch--far {
+  fill: url(#hatch-far);
+}
+.band__hatch--mid {
+  fill: url(#hatch-mid);
+}
+.band__hatch--near {
+  fill: url(#hatch-near);
+}
+
+.band__ridge,
+.plate__horizon {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+
+.band__ridge {
+  stroke: var(--ink-navy);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.band--far .band__ridge {
+  stroke: var(--brass);
+  stroke-width: 1;
+}
+
+.band--mid .band__ridge {
+  stroke-width: 1.15;
+}
+
+.plate__horizon {
+  stroke: var(--ink-navy);
+  stroke-width: 1;
+  stroke-opacity: 0.5;
+}
+
+
+.plate__roller {
+  display: none;
+}
+
+/* Scroll-driven plate (JavaScript on, motion allowed). */
+.is-engraved .plate {
+  height: 250svh;
+}
+
+.is-engraved .plate__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.is-engraved .plate__ink {
+  clip-path: inset(0 calc((1 - var(--print, 0)) * 100%) 0 0);
+}
+
+.is-engraved .plate__roller {
+  display: block;
+  position: absolute;
+  top: -4%;
+  bottom: 0;
+  left: calc(var(--print, 0) * 100%);
+  width: 1px;
+  background: linear-gradient(transparent, var(--brass) 20%, var(--brass) 80%, transparent);
+  box-shadow: 0 0 18px 2px rgb(168 132 79 / 0.35);
+  opacity: calc(min(var(--print, 0) * 12, 1) * (1 - var(--print, 0)) * 3);
+}
+
+.is-engraved .band__hatch {
+  opacity: calc(0.9 * (1 - var(--print, 0)));
+}
+
+.is-engraved .plate__lines .band,
+.is-engraved .plate__horizon {
+  opacity: calc(1 - 0.55 * var(--print, 0));
+}
+
+
+.is-engraved .plate__art {
+  transform: scale(calc(1 + var(--push, 0) * 0.24));
+}
+
+.is-engraved .plate__text {
+  transform: translateY(calc(var(--push, 0) * -9svh));
+  opacity: calc(1 - var(--push, 0) * 1.4);
+}
+
+/* The ridgelines ink themselves in at load, far to near. */
+.is-inking .band__ridge,
+.is-inking .plate__horizon {
+  animation: ink-line 1.6s var(--ease-out) both;
+}
+
+.is-inking .plate__horizon {
+  animation-duration: 1.2s;
+}
+.is-inking .band--far .band__ridge {
+  animation-delay: 0.25s;
+}
+.is-inking .band--mid .band__ridge {
+  animation-delay: 0.7s;
+}
+.is-inking .band--near .band__ridge {
+  animation-delay: 1.15s;
+}
+
+.is-inking .band__hatch {
+  animation: hatch-in 1.4s var(--ease) 1.9s both;
+}
+
+@keyframes ink-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hatch-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 47.99em) {
+  /* On a phone the plate is wider than the screen, centred between the Rigi and Pilatus. */
+  .plate__art {
+    width: 185vw;
+    translate: -47% 8%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ------------------------------------------------------------- 2. About */
+
+.about {
+  position: relative;
+  padding: var(--section-pad) var(--gutter);
+  overflow: clip;
+}
+
+.topo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.topo .contours {
+  width: 100%;
+  height: 100%;
+}
+
+.topo path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.c-major {
+  stroke: var(--brass);
+  stroke-width: 0.9;
+  stroke-opacity: 0.55;
+}
+
+.c-minor {
+  stroke: var(--brass);
+  stroke-width: 0.6;
+  stroke-opacity: 0.3;
+}
+
+.c-shore {
+  stroke: var(--ink-navy);
+  stroke-width: 0.8;
+  stroke-opacity: 0.25;
+}
+
+.topo.is-drawing path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--draw, 0) * 1.5 - var(--i, 0)) * 2.2, 1));
+}
+
+.about__inner {
+  position: relative;
+  max-width: 52rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.rule {
+  display: block;
+  width: 6rem;
+  height: 1px;
+  margin: var(--space-6) auto;
+  background: var(--brass);
+}
+
+.about__lead {
+  max-width: 38rem;
+  margin: 0 auto;
+  font-size: var(--text-lg);
+  color: var(--ink-soft);
+  background: radial-gradient(closest-side, var(--paper) 60%, rgb(244 240 232 / 0));
+}
+
+.focus-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-7);
+  margin-top: var(--space-8);
+}
+
+.focus {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.focus__title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+
+.focus p {
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------- 3. The view */
+
+.pano {
+  position: relative;
+  border-top: 1px solid var(--hairline);
+}
+
+.pano__pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--header-height) + var(--space-6)) 0 var(--space-7);
+}
+
+.pano__head {
+  max-width: var(--container);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.pano__text {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+}
+
+.pano__stage {
+  position: relative;
+  height: clamp(14rem, 62svh, 46rem);
+  margin-top: var(--space-6);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.pano__track {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 4000 / 1208;
+}
+
+.pano__ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Without JavaScript the names are a plain list under the panorama. */
+.pano__labels {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: var(--space-5);
+  padding: 0 var(--gutter);
+  font-size: var(--text-sm);
+}
+
+.pano.is-placed .pano__labels {
+  inset: 0;
+  display: block;
+  padding: 0;
+}
+
+.pano.is-placed .pano__label {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0;
+  height: 0;
+}
+
+/* A brass leader from the summit up to the name. */
+.pano.is-placed .pano__label::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0.4rem;
+  width: 1px;
+  height: clamp(2rem, 8svh, 5rem);
+  background: var(--brass);
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--on, 1));
+}
+
+.pano.is-placed .pano__name {
+  position: absolute;
+  left: 0;
+  bottom: calc(clamp(2rem, 8svh, 5rem) + 0.75rem);
+  transform: translate(-50%, calc((1 - var(--on, 1)) * 0.6rem));
+  opacity: var(--on, 1);
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  color: var(--brass-text);
+}
+
+.pano.is-placed .pano__label--below::before {
+  bottom: auto;
+  top: 0;
+  transform-origin: 50% 0;
+}
+
+.pano.is-placed .pano__label--below::before {
+  height: 1.1rem;
+}
+
+.pano.is-placed .pano__label--below .pano__name {
+  bottom: auto;
+  top: 1.5rem;
+}
+
+.pano__bearing {
+  display: none;
+}
+
+/* Scroll-driven panorama: the page pins while the view turns. */
+.is-engraved .pano {
+  height: 340svh;
+}
+
+.is-engraved .pano__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  justify-content: center;
+  padding-bottom: var(--space-8);
+}
+
+.is-engraved .pano__stage {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.is-engraved .pano__track {
+  will-change: transform;
+}
+
+.is-engraved .pano__bearing {
+  display: block;
+  max-width: var(--container);
+  width: 100%;
+  margin: var(--space-5) auto 0;
+  padding: 0 var(--gutter);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  color: var(--brass-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pano__bearing-label {
+  color: var(--ink-soft);
+  margin-right: 0.4rem;
+}
+
+/* -------------------------------------------------------- 4. Contact */
+
+.contact {
+  position: relative;
+  padding: var(--section-pad) var(--gutter) calc(clamp(6rem, 18vw, 13rem) + var(--space-7));
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-navy);
+  text-align: center;
+  overflow: clip;
+}
+
+.contact__line {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(6rem, 18vw, 13rem);
+  pointer-events: none;
+}
+
+.contact__line path {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.2;
+  stroke-opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+
+.is-engraved .contact__line path {
+  stroke-dashoffset: calc(1 - var(--sign, 0));
+}
+
+.contact__inner {
+  position: relative;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.contact__intro {
+  margin-top: var(--space-5);
+  color: var(--ink-soft);
+}
+
+.contact__email {
+  margin-top: var(--space-6);
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+}
+
+.contact__email a {
+  text-decoration-color: var(--brass);
+}
+
+.contact__place {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.finale {
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.finale__inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-7) var(--gutter) var(--space-6);
+}
+
+.finale__row,
+.finale__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+.finale__nav ul {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.finale a {
+  text-decoration: none;
+}
+
+.finale a:hover {
+  color: var(--ink-navy);
+  text-decoration: underline;
+}
+
+.finale__legal {
+  margin: var(--space-6) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.legal {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.legal__summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.legal__summary::-webkit-details-marker {
+  display: none;
+}
+
+.legal__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  color: var(--ink-navy);
+}
+
+.legal__sub {
+  opacity: 0.7;
+}
+
+.legal__icon {
+  margin-left: auto;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duration) var(--ease);
+}
+
+.legal[open] .legal__icon {
+  transform: rotate(225deg);
+}
+
+.legal__body {
+  max-width: var(--container-narrow);
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  background: rgb(27 34 48 / 0.035);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.legal__heading {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-5);
+}
+
+.legal__section + .legal__section {
+  margin-top: var(--space-5);
+}
+
+.legal__section h3 {
+  font-size: var(--text-base);
+  margin-bottom: var(--space-2);
+}
+
+.legal__section p + p {
+  margin-top: var(--space-2);
+}
+
+.legal__body a {
+  text-decoration: underline;
+}
+
+.finale__base {
+  font-size: var(--text-xs);
+  opacity: 0.8;
+}
+
+.lang-switch--footer {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ------------------------------------------------------------------ 404 */
+
+.lost {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: var(--header-height) var(--gutter);
+}
+
+.lost__inner {
+  display: grid;
+  gap: var(--space-8);
+  text-align: center;
+}
+
+.lost__title {
+  font-size: var(--text-title);
+  margin-bottom: var(--space-3);
+}
+
+.lost p + p {
+  margin-top: var(--space-5);
+}

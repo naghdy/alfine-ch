@@ -18,7 +18,6 @@ import site from '../src/content/site.mjs';
 import en from '../src/content/en.mjs';
 import de from '../src/content/de.mjs';
 import { homePage, notFoundPage } from '../src/templates/pages.mjs';
-import { sceneData, staticBackdropSvg } from '../src/templates/terrain.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = join(root, 'src');
@@ -26,8 +25,8 @@ const out = join(root, '_site');
 const languages = [en, de];
 
 // Stylesheets and scripts are concatenated in this order into one file each.
-const styles = ['tokens.css', 'base.css', 'layout.css', 'components.css', 'sections.css'];
-const scripts = ['header.js', 'reveal.js', 'details.js', 'contact-form.js', 'scene.js'];
+const styles = ['tokens.css', 'base.css', 'engraved.css'];
+const scripts = ['header.js', 'reveal.js', 'details.js', 'engrave.js'];
 
 loadDotEnv(join(root, '.env'));
 
@@ -74,9 +73,7 @@ mkdirSync(out, { recursive: true });
 
 // Assets: CSS and JS bundles with a content hash for cache busting.
 const css = styles.map((f) => readFileSync(join(src, 'styles', f), 'utf8')).join('\n');
-// The scene script gets the terrain data inlined in place of __SCENE_DATA__.
-const script = (f) =>
-  readFileSync(join(src, 'scripts', f), 'utf8').replace('__SCENE_DATA__', () => JSON.stringify(sceneData));
+const script = (f) => readFileSync(join(src, 'scripts', f), 'utf8');
 const js = `'use strict';\n${scripts.map((f) => `/* ${f} */\n(() => {\n${script(f)}\n})();`).join('\n\n')}\n`;
 write('assets/css/site.css', css);
 write('assets/js/site.js', js);
@@ -85,9 +82,6 @@ const assets = { css: `/assets/css/site.css?v=${hash(css)}`, js: `/assets/js/sit
 // Static assets (fonts, icons, images) and root files (CNAME, .nojekyll).
 cpSync(join(src, 'assets'), join(out, 'assets'), { recursive: true });
 cpSync(join(src, 'static'), out, { recursive: true });
-
-// Still drawing of the view, shown until the live scene starts.
-write('assets/images/view-south.svg', staticBackdropSvg());
 
 // Pages.
 const form = formConfig();
