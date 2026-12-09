@@ -136,7 +136,7 @@ export default {
     },
     privacy: {
       heading: 'Datenschutzerklärung',
-      subheading: 'Stand: November 2026',
+      subheading: 'Stand: Dezember 2026',
       sections: [
         {
           heading: 'Überblick',
@@ -162,10 +162,10 @@ export default {
           ],
         },
         {
-          heading: 'Kontaktformular und E-Mail',
+          heading: 'E-Mail',
           body: [
-            'Wenn Sie uns über das Formular oder per E-Mail kontaktieren, bearbeiten wir die von Ihnen gemachten Angaben, etwa Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht, ausschliesslich zur Bearbeitung Ihrer Anfrage.',
-            'Über das Formular gesendete Nachrichten werden von Formspree, einem Dienst der Formspree, Inc., USA, übermittelt. Formspree leitet sie per E-Mail an uns weiter und bearbeitet die Daten in unserem Auftrag. Unsere E-Mails werden von [EMAIL PROVIDER NAME, COUNTRY] betrieben.',
+            'Wenn Sie uns per E-Mail kontaktieren, bearbeiten wir die von Ihnen gemachten Angaben, etwa Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht, ausschliesslich zur Bearbeitung Ihrer Anfrage.',
+            'Unsere E-Mails werden von [EMAIL PROVIDER NAME, COUNTRY] betrieben.',
             'Bitte geben Sie in Ihrer Nachricht keine besonders schützenswerten Personendaten an.',
           ],
         },

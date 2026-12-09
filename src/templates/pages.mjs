@@ -106,7 +106,7 @@ function view(ctx) {
             <h2 class="title title--small" id="view-title" data-split>${esc(v.heading)}</h2>
             <p class="pano__text" data-reveal>${esc(v.text)}</p>
           </div>
-          <div class="pano__stage">
+          <div class="pano__stage" tabindex="0" role="region" aria-labelledby="view-title">
             <div class="pano__track" data-pano-track>
               <img class="pano__ink" src="/assets/images/engraving/panorama.jpg" width="${W}" height="${H}" alt="" loading="lazy" decoding="async">
               <p class="visually-hidden">${esc(v.labelsIntro)}</p>

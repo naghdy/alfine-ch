@@ -136,7 +136,7 @@ export default {
     },
     privacy: {
       heading: 'Privacy policy',
-      subheading: 'Last updated: November 2026',
+      subheading: 'Last updated: December 2026',
       sections: [
         {
           heading: 'Overview',
@@ -162,10 +162,10 @@ export default {
           ],
         },
         {
-          heading: 'Contact form and email',
+          heading: 'Email',
           body: [
-            'If you contact us through the form or by email, we process the details you provide, such as your name, email address and message, solely to handle your enquiry.',
-            'Messages sent through the form are transmitted by Formspree, a service of Formspree, Inc., USA, which forwards them to us by email and processes the data on our behalf. Our email is hosted by [EMAIL PROVIDER NAME, COUNTRY].',
+            'If you contact us by email, we process the details you provide, such as your name, email address and message, solely to handle your enquiry.',
+            'Our email is hosted by [EMAIL PROVIDER NAME, COUNTRY].',
             'Please do not include sensitive personal information in your message.',
           ],
         },

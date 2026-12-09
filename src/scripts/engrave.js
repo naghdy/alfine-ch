@@ -108,6 +108,8 @@ const apply = () => {
   const motion = !reduce.matches;
   root.classList.toggle('is-engraved', motion);
   if (!motion && track) track.style.transform = '';
+  // The stage only scrolls by hand when the view is not pinned.
+  if (stage) stage.tabIndex = motion ? -1 : 0;
   queue();
 };
 
