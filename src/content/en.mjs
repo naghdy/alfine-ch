@@ -46,7 +46,7 @@ export default {
       title: 'Alfine · Private holding company in Zug, Switzerland',
       description:
         'Alfine is a private, family-owned holding company in Zug, Switzerland, focused on property development and long-term investments.',
-      ogImageAlt: 'The Alfine wordmark above layered mountain ridgelines.',
+      ogImageAlt: 'The Alfine wordmark above an engraving of Lake Zug and the mountains beyond.',
     },
     notFound: {
       title: 'Page not found · Alfine',

@@ -47,7 +47,7 @@ export default {
       title: 'Alfine · Private Holdinggesellschaft in Zug, Schweiz',
       description:
         'Alfine ist eine private Holdinggesellschaft in Familienbesitz mit Sitz in Zug, Schweiz. Schwerpunkte sind Immobilienentwicklung und langfristige Investitionen.',
-      ogImageAlt: 'Die Wortmarke Alfine über geschichteten Bergkämmen.',
+      ogImageAlt: 'Die Wortmarke Alfine über einem Stich des Zugersees und der Berge dahinter.',
     },
     notFound: {
       title: 'Seite nicht gefunden · Alfine',
