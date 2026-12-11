@@ -62,7 +62,7 @@ export function layout(ctx, { body, bodyClass = '', indexable = true }) {
   const meta = t.meta[page];
   const url = `${site.origin}${t.paths[page] ?? ''}`;
   const other = languages.filter((l) => l.lang !== t.lang);
-  const ogImage = `${site.origin}/assets/images/og-image.png`;
+  const ogImage = `${site.origin}/assets/images/og-image.jpg`;
   const seo = indexable
     ? `<link rel="canonical" href="${url}">
     ${alternates(ctx)}
@@ -74,7 +74,7 @@ export function layout(ctx, { body, bodyClass = '', indexable = true }) {
     <meta property="og:locale" content="${t.locale}">
     ${other.map((l) => `<meta property="og:locale:alternate" content="${l.locale}">`).join('\n    ')}
     <meta property="og:image" content="${ogImage}">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="${esc(t.meta.home.ogImageAlt)}">

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * Renders the raster images from their SVG sources (the social image is
- * drawn from the terrain data). Run it only when the
- * artwork changes; the generated files are committed.
+ * Renders the raster images from their sources (the social image is the
+ * lake engraving plate with the wordmark). Run it only when the artwork
+ * changes; the generated files are committed.
  *
  *   npm install --no-save puppeteer && node tools/render-images.mjs
  *
+ * To use an installed Chrome instead of puppeteer's download, set
+ * PUPPETEER_EXECUTABLE_PATH to its binary.
+ *
  * Outputs (into src/assets):
- *   images/og-image.png          1200 x 630 social sharing image
+ *   images/og-image.jpg          1200 x 630 social sharing image
  *   icons/apple-touch-icon.png   180 x 180
  *   icons/icon-192.png, icon-512.png, icon-maskable-512.png
  *   static/favicon.ico           16, 32 and 48 px (PNG-encoded ICO)
@@ -31,7 +34,7 @@ const read = (p) => readFileSync(join(src, p), 'utf8');
 const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
 const page = await browser.newPage();
 
-async function render(svgMarkup, size, background = 'transparent') {
+async function render(svgMarkup, size, background = 'transparent', type = 'png') {
   const [w, h] = size;
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
   await page.setContent(
@@ -40,12 +43,32 @@ async function render(svgMarkup, size, background = 'transparent') {
       `<svg width="${w}" height="${h}" style="display:block" `,
     )}</body></html>`,
   );
+  if (type === 'jpeg') return page.screenshot({ type, quality: 86 });
   return page.screenshot({ type: 'png', omitBackground: background === 'transparent' });
 }
 
-// Social image: the real Zugerberg skyline at dusk (src/templates/terrain.mjs).
-const { ogImageSvg } = await import('../src/templates/terrain.mjs');
-writeFileSync(join(src, 'assets/images/og-image.png'), await render(ogImageSvg(read('svg/wordmark.svg')), [1200, 630]));
+// Social image: the lake engraving on paper, the wordmark inked into the sky.
+function ogImageSvg() {
+  const W = 1200;
+  const H = 630;
+  const plate = readFileSync(join(src, 'assets/images/engraving/plate.jpg')).toString('base64');
+  const ph = Math.round((W * 756) / 1344); // plate is 1344 x 756
+  const wordmark = read('svg/wordmark.svg');
+  const vb = wordmark.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
+  const inner = wordmark.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const ww = 330;
+  const s = Math.round((ww / vb[2]) * 10000) / 10000;
+  const wy = 50;
+  const rule = wy + vb[3] * s + 28;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
+<rect width="${W}" height="${H}" fill="#f4f0e8"/>
+<!-- Dropped 72px so the wordmark has clear sky; the empty lake foreground is cropped. -->
+<image href="data:image/jpeg;base64,${plate}" x="0" y="${H - ph + 72}" width="${W}" height="${ph}"/>
+<g color="#1b2230" transform="translate(${(W - ww) / 2} ${wy}) scale(${s}) translate(${-vb[0]} ${-vb[1]})">${inner}</g>
+<line x1="${W / 2 - 36}" x2="${W / 2 + 36}" y1="${rule}" y2="${rule}" stroke="#a8844f" stroke-width="1.5"/>
+</svg>`;
+}
+writeFileSync(join(src, 'assets/images/og-image.jpg'), await render(ogImageSvg(), [1200, 630], '#f4f0e8', 'jpeg'));
 
 // App icons from the square favicon artwork.
 const icon = read('assets/icons/icon.svg');
@@ -82,4 +105,4 @@ pngs.forEach((png, i) => {
 writeFileSync(join(src, 'static/favicon.ico'), Buffer.concat([header, ...pngs]));
 
 await browser.close();
-console.log('✓ Rendered og-image.png, app icons and favicon.ico');
+console.log('✓ Rendered og-image.jpg, app icons and favicon.ico');

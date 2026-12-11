@@ -126,7 +126,7 @@ Run `npm run build`: when it no longer lists placeholders, the content is comple
 
 ## Changing the artwork
 
-The skyline (`src/data/skyline.json`) and the contour map (`src/svg/contours.svg`) are generated from elevation data by the scripts in `tools/terrain/`; both outputs are committed, so the build never needs Python or the network. The mark is an SVG file in `src/svg/`. The wordmark (`src/svg/wordmark.svg`) is "Alfine" set in the self-hosted Marcellus font and converted to outlines by `python3 tools/wordmark.py` (needs `pip install fonttools brotli`). The PNG icons, `favicon.ico` and the Open Graph image (drawn from the same skyline) are generated and committed. After changing `src/assets/icons/icon.svg`, the wordmark or the skyline, regenerate them:
+The skyline (`src/data/skyline.json`) and the contour map (`src/svg/contours.svg`) are generated from elevation data by the scripts in `tools/terrain/`; both outputs are committed, so the build never needs Python or the network. The mark is an SVG file in `src/svg/`. The wordmark (`src/svg/wordmark.svg`) is "Alfine" set in the self-hosted Marcellus font and converted to outlines by `python3 tools/wordmark.py` (needs `pip install fonttools brotli`). The PNG icons, `favicon.ico` and the Open Graph image (the lake engraving plate with the wordmark) are generated and committed. After changing `src/assets/icons/icon.svg`, the wordmark or the engraving plate, regenerate them:
 
 ```sh
 npm install --no-save puppeteer
