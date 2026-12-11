@@ -62,6 +62,7 @@ function ogImageSvg() {
   const rule = wy + vb[3] * s + 28;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="#f4f0e8"/>
+<!-- Dropped 72px so the wordmark has clear sky; the empty lake foreground is cropped. -->
 <image href="data:image/jpeg;base64,${plate}" x="0" y="${H - ph + 72}" width="${W}" height="${ph}"/>
 <g color="#1b2230" transform="translate(${(W - ww) / 2} ${wy}) scale(${s}) translate(${-vb[0]} ${-vb[1]})">${inner}</g>
 <line x1="${W / 2 - 36}" x2="${W / 2 + 36}" y1="${rule}" y2="${rule}" stroke="#a8844f" stroke-width="1.5"/>
